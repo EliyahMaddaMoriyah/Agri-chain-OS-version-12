@@ -112,3 +112,9 @@ Earlier edits were not saved separately, so v1 is the app as it stands now.
 - Hybrid data design (option C): "Where your data lives" card on the Public Ledger tab; private data stays in the database, only fingerprints and token ids go on blockchains
 - Weather: live Open-Meteo forecast for searched places or the browser's location; no stale demo weather is displayed as if live
 - Version label v13. Browser-tested with a simulated server; send scripts not run on live networks
+
+## v14 (12 Dec 2026): weather accuracy
+- Replaced the dated weather snapshots with live Open-Meteo forecast data in both `index.html` and `taim-agri-chain-os_v13.html`
+- Weather can be searched by place or requested for the device's current location; a refresh action reloads the selected forecast
+- Displays current conditions, apparent temperature, humidity, precipitation, wind, and a three-day forecast; API failures now show an error instead of presenting stale conditions as current
+- JavaScript syntax checked. Still verify live weather requests and location permissions from the published site; live API access was unavailable in the development environment
