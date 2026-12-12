@@ -5,7 +5,7 @@ Earlier edits were not saved separately, so v1 is the app as it stands now.
 - Five-plus tabs: Farm & Agronomy, 4-Vertical Supply Chain, QR Traceability, TAIM Academy, Public Ledger, Company & Work Log
 - Crypto-style public ledger: SHA-256 hash chain, charts, verify button, tamper demo
 - Company profile and work log (who, section, activity, date and time)
-- Weather card (live in the connected version, sample snapshot in the demo)
+- Weather card (live Open-Meteo forecast, searchable location or current location)
 - Themes: Auto, Light green, White, Dark
 - TAIM logo in the header; "Invented by Matome Masipa" in the footer
 - Backend: PostgreSQL schema (multi-company), FastAPI service, Docker file
@@ -107,8 +107,8 @@ Earlier edits were not saved separately, so v1 is the app as it stands now.
 - Demo page cannot reach those networks, so it shows clearly labelled sample figures
 - Version label v12. Tested in a browser with mocked networks; not tested against the live networks
 
-## v13 (8 Dec 2026): send NFTs, hybrid data design, real weather snapshots
+## v13 (8 Dec 2026): send NFTs, hybrid data design, live weather
 - Send NFT: owner can send a minted passport to a buyer on any of the five networks, from the batch passport or the wallet NFT gallery; address check, confirmation tick, "Sent" or "Offer sent" status, work-log entry. Server: POST /api/batches/{code}/send/{chain} (owner only) with send-hedera.js, send-algorand.js, send-xrpl.js, send-stellar.js, send-tron.js. XRP passports are now minted transferable (offer the buyer must accept); the TRON contract gained an issuer-only adminTransfer (redeploy needed). migration_v13.sql upgrades an existing database
 - Hybrid data design (option C): "Where your data lives" card on the Public Ledger tab; private data stays in the database, only fingerprints and token ids go on blockchains
-- Weather: published page cannot reach weather services, so it now shows real snapshots taken 8 Dec 2026 for Molemole and Pretoria (switch buttons); live weather works when the page is hosted at its own address (hosting/index.html is the file to upload)
+- Weather: live Open-Meteo forecast for searched places or the browser's location; no stale demo weather is displayed as if live
 - Version label v13. Browser-tested with a simulated server; send scripts not run on live networks

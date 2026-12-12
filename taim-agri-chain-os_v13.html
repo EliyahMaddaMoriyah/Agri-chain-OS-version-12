@@ -100,8 +100,7 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.logo{height:46px
 <div class="card" id="wx" style="margin-bottom:14px">
 <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b id="wxp">Today’s weather</b><span class="s" id="wxn"></span></div>
 <div id="wxb" style="margin-top:10px"></div>
-<div id="wxsn" class="s" hidden style="margin-top:8px">Real weather snapshots for: <button class="btn snp" data-k="molemole" style="margin:0 6px 0 0;padding:4px 10px">Molemole</button><button class="btn snp" data-k="pretoria" style="margin:0;padding:4px 10px">Pretoria</button></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="wxq" placeholder="Search a town or city" aria-label="Search a town or city" style="flex:1;min-width:160px"><button class="btn" id="wxs" style="margin:0">Search</button><button class="btn" id="wxl" style="margin:0">Use my location</button><button class="btn" id="wxsh" style="margin:0;background:var(--g2)">Share weather</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><input id="wxq" placeholder="Search a town or city" aria-label="Search a town or city" style="flex:1;min-width:160px"><button class="btn" id="wxs" style="margin:0">Search</button><button class="btn" id="wxl" style="margin:0">Use my location</button><button class="btn" id="wxr" style="margin:0" hidden>Refresh weather</button><button class="btn" id="wxsh" style="margin:0;background:var(--g2)">Share weather</button></div>
 <div class="msg" id="wxm" role="status"></div></div>
 <div class="grid" id="kpis"></div>
 <h2>Active hemp plots</h2>
@@ -384,8 +383,6 @@ $("tg").onclick=function(){th=TH[(TH.indexOf(th)+1)%TH.length];sv("theme",th);ap
 applyTheme();
 var WXN={0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",80:"Showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"};
 function wxName(c){return WXN[c]||(c>=71&&c<=77?"Snow":"Unsettled")}
-var SNAPS={molemole:{place:"Molemole, Limpopo",w:{t:17,h:null,wind:null,name:"Sunny",days:[{d:"2026-12-08",hi:31,lo:18,rain:15,name:"Clear sky"},{d:"2026-12-09",hi:31,lo:18,rain:10,name:"Partly cloudy"},{d:"2026-12-10",hi:29,lo:18,rain:10,name:"Clear sky"}]}},
- pretoria:{place:"Pretoria",w:{t:18,h:null,wind:null,name:"Partly sunny",days:[{d:"2026-12-08",hi:30,lo:18,rain:15,name:"Clear sky"},{d:"2026-12-09",hi:30,lo:18,rain:30,name:"Cloudy"},{d:"2026-12-10",hi:28,lo:17,rain:10,name:"Partly cloudy"}]}}};
 function adv(w){var d=w.days[0],t=Math.max(w.t,d.hi);
  if(d.rain>=60||/thunder/i.test(w.name))return["warn","Rain likely: hold irrigation and spraying, and plan harvest for a dry window."];
  if(w.wind!=null&&w.wind>=20)return["warn","Windy: avoid spraying and keep light covers secured."];
@@ -393,24 +390,29 @@ function adv(w){var d=w.days[0],t=Math.max(w.t,d.hi);
  return["","Good conditions for field work."]}
 function showWx(w,place,note){WXC={w:w,place:place,note:note};var a=adv(w);
  $("wxp").textContent="Today’s weather · "+place;$("wxn").textContent=note;
- $("wxb").innerHTML='<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><div class="wxt">'+Math.round(w.t)+'°C</div><div class="s">'+w.name+'</div></div><div class="s">'+(w.h!=null?'Humidity '+Math.round(w.h)+'%<br>':'')+(w.wind!=null?'Wind '+Math.round(w.wind)+' km/h':'')+'</div><div style="flex:1;min-width:200px"><span class="pill '+a[0]+'" style="white-space:normal;border-radius:10px;padding:4px 10px">'+a[1]+'</span></div></div><div class="grid" style="margin-top:12px;grid-template-columns:repeat(3,1fr)">'+w.days.map(function(d,i){return '<div class="wd"><b>'+(i?new Date(d.d+"T12:00:00").toLocaleDateString("en-ZA",{weekday:"short"}):"Today")+'</b><div>'+Math.round(d.hi)+'° / '+Math.round(d.lo)+'°</div><div class="s">'+d.name+' · '+d.rain+'% rain</div></div>'}).join("")+'</div>'}
-function snap(k){var x=SNAPS[k||"molemole"];showWx(x.w,x.place+" (snapshot)","Snapshot taken 8 Dec 2026, early morning");$("wxsn").hidden=false}
+ $("wxb").innerHTML='<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div><div class="wxt">'+Math.round(w.t)+'°C</div><div class="s">'+w.name+'</div></div><div class="s">'+(w.feels!=null?'Feels like '+Math.round(w.feels)+'°C<br>':'')+(w.h!=null?'Humidity '+Math.round(w.h)+'%<br>':'')+(w.wind!=null?'Wind '+Math.round(w.wind)+' km/h':'')+(w.rainNow!=null?'<br>Precipitation '+Number(w.rainNow).toFixed(1)+' mm':'')+'</div><div style="flex:1;min-width:200px"><span class="pill '+a[0]+'" style="white-space:normal;border-radius:10px;padding:4px 10px">'+a[1]+'</span></div></div><div class="grid" style="margin-top:12px;grid-template-columns:repeat(3,1fr)">'+w.days.map(function(d,i){return '<div class="wd"><b>'+(i?new Date(d.d+"T12:00:00").toLocaleDateString("en-ZA",{weekday:"short"}):"Today")+'</b><div>'+Math.round(d.hi)+'° / '+Math.round(d.lo)+'°</div><div class="s">'+d.name+' · '+d.rain+'% rain</div></div>'}).join("")+'</div>'}
+var WXLAST=null;
 async function fetchWx(lat,lon,place){
- var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3");
- if(!r.ok)throw 0;var d=await r.json(),c=d.current,q=d.daily;
- showWx({t:c.temperature_2m,h:c.relative_humidity_2m,wind:c.wind_speed_10m,name:wxName(c.weather_code),days:q.time.map(function(x,i){return{d:x,hi:q.temperature_2m_max[i],lo:q.temperature_2m_min[i],rain:q.precipitation_probability_max[i],name:wxName(q.weather_code[i])}})},place,"Live · updated "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"}));
- sv("wxplace",{lat:lat,lon:lon,place:place});$("wxm").className="msg";$("wxsn").hidden=true}
-function wxFail(){snap();var m=$("wxm");m.className="msg err";m.textContent="Live weather could not load. This page cannot call weather services from where it is published. Open the app from its own web address (the free hosting steps are in the guide) or check your internet. Showing a real snapshot from 8 Dec 2026."}
+ WXLAST={lat:lat,lon:lon,place:place};
+ $("wxr").disabled=true;$("wxm").className="msg";$("wxm").textContent="Loading live weather…";
+ var u="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=celsius&wind_speed_unit=kmh&timezone=auto&past_days=0&forecast_days=3";
+ var r=await fetch(u,{cache:"no-store"});
+ if(!r.ok)throw new Error("Weather service returned "+r.status);var d=await r.json(),c=d.current,q=d.daily;
+ if(!c||!q||!Array.isArray(q.time)||!q.time.length)throw new Error("Weather service returned incomplete data");
+ showWx({t:c.temperature_2m,feels:c.apparent_temperature,h:c.relative_humidity_2m,wind:c.wind_speed_10m,rainNow:c.precipitation,name:wxName(c.weather_code),days:q.time.map(function(x,i){return{d:x,hi:q.temperature_2m_max[i],lo:q.temperature_2m_min[i],rain:q.precipitation_probability_max[i]!=null?q.precipitation_probability_max[i]:0,name:wxName(q.weather_code[i])}})},place,"Live · "+(c.time||"updated now")+" · local time");
+ sv("wxplace",{lat:lat,lon:lon,place:place});$("wxm").className="msg";$("wxm").textContent="";$("wxr").hidden=false;$("wxr").disabled=false}
+function wxFail(){var m=$("wxm");$("wxr").disabled=false;$("wxr").hidden=false;
+ m.className="msg err";m.textContent="Live weather could not load. Check your internet connection and try again.";if(!WXLAST)$("wxb").innerHTML='<div class="s">Choose a town or city, or use your location.</div>'}
 $("wxl").onclick=function(){var m=$("wxm");
  if(!navigator.geolocation){m.className="msg err";m.textContent="This device cannot share its location. Search for a town instead.";return}
- navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,lo=p.coords.longitude;fetchWx(la,lo,"Your location ("+la.toFixed(2)+", "+lo.toFixed(2)+")").catch(wxFail)},function(){m.className="msg err";m.textContent="Location access was declined. Search for a town instead."},{timeout:10000})};
+ navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude,lo=p.coords.longitude;fetchWx(la,lo,"Your location ("+la.toFixed(2)+", "+lo.toFixed(2)+")").catch(wxFail)},function(){m.className="msg err";m.textContent="Location access was declined. Search for a town instead."},{enableHighAccuracy:true,timeout:12000,maximumAge:300000})};
 $("wxs").onclick=async function(){var q=$("wxq").value.trim(),m=$("wxm");if(!q)return;
- try{var r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(q)),d=await r.json();
+ try{var r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name="+encodeURIComponent(q)),d=await r.json();
   if(!d.results||!d.results.length){m.className="msg err";m.textContent="No place found for “"+q+"”. Try a nearby town.";return}
   var g=d.results[0];await fetchWx(g.latitude,g.longitude,g.name+(g.admin1?", "+g.admin1:"")+(g.country?", "+g.country:""))}catch(e){wxFail()}};
 $("wxq").addEventListener("keydown",function(e){if(e.key==="Enter")$("wxs").click()});
 var sp=ld("wxplace",null);
-if(sp)fetchWx(sp.lat,sp.lon,sp.place).catch(wxFail);else{snap();if(navigator.permissions&&navigator.geolocation)navigator.permissions.query({name:"geolocation"}).then(function(s){if(s.state==="granted")$("wxl").click()}).catch(function(){})}
+if(sp)fetchWx(sp.lat,sp.lon,sp.place).catch(wxFail);else{WXLAST=null;$("wxb").innerHTML='<div class="s">Choose a town or city, or use your location.</div>';if(navigator.permissions&&navigator.geolocation)navigator.permissions.query({name:"geolocation"}).then(function(s){if(s.state==="granted")$("wxl").click()}).catch(function(){})}
 var tok={},me=null,CHAINS=["hedera","algorand","xrpl","stellar","tron"],CN={hedera:"Hedera",algorand:"Algorand",xrpl:"XRP Ledger",stellar:"Stellar",tron:"TRON"};
 function tkey(id,ch){return id+"|"+ch}
 function tstat(b,ch){return tok[tkey(b.id,ch)]||{status:ok(b)?"pending":"blocked"}}
@@ -506,7 +508,7 @@ $("clr").onclick=function(){if(!confirm("Clear all data saved on this phone? Thi
 /* ---------- share (opens the phone's own share menu) ---------- */
 function wxText(){if(!WXC)return"";var w=WXC.w,a=adv(w),ev=[];
  w.days.forEach(function(d,i){if(d.rain>=50||/thunder/i.test(d.name))ev.push((i?new Date(d.d+"T12:00:00").toLocaleDateString("en-ZA",{weekday:"long"}):"Today")+": "+d.name+", "+d.rain+"% chance of rain")});
- return "Weather in "+WXC.place+": "+Math.round(w.t)+"°C, "+w.name+". Today "+Math.round(w.days[0].hi)+"°/"+Math.round(w.days[0].lo)+"°. "+(ev.length?"Weather events: "+ev.join("; ")+". ":"No major weather events expected in the next 3 days. ")+"Advice: "+a[1]+(/Snapshot/.test(WXC.note)?" (sample snapshot)":"")}
+ return "Weather in "+WXC.place+": "+Math.round(w.t)+"°C, "+w.name+". Today "+Math.round(w.days[0].hi)+"°/"+Math.round(w.days[0].lo)+"°. "+(ev.length?"Weather events: "+ev.join("; ")+". ":"No major weather events expected in the next 3 days. ")+"Advice: "+a[1]}
 function batchText(b){var blk=ledger.filter(function(e){return e.batch===b.id})[0];
  return company.name+" batch "+b.id+": section "+b.plot+", harvested "+b.harv+", "+fmt(b.kg)+" kg, THC "+b.thc.toFixed(3)+"% ("+(ok(b)?"within the 0.200% limit":"ABOVE the 0.200% limit")+"). Ledger hash: "+(blk?blk.hash.slice(0,16)+"…":"n/a")+". "+wxText()}
 async function doShare(text,msgId){var m=$(msgId),data={title:"TAIM Agri-Chain OS",text:text,url:location.href.split("#")[0]};m.className="msg";
@@ -1997,8 +1999,8 @@ $("snb").onclick=async function(){var m=$("snm"),to=$("sna").value.trim();if(!SN
  else{tok[key]=Object.assign({},tok[key],{status:SND.ch==="xrpl"?"offered":"sent",sent_to:to,sim:1});$("snd").hidden=true;renderQR();renderWallet()}};
 function sendClick(e){var b=e.target.closest(".sndb");if(b)openSend(b.dataset.id,b.dataset.ch)}
 $("passport").addEventListener("click",sendClick);$("wlnfts").addEventListener("click",sendClick);
-/* ---------- weather snapshots (used when live weather cannot load) ---------- */
-$("wxsn").addEventListener("click",function(e){var b=e.target.closest(".snp");if(b)snap(b.dataset.k)});
+/* ---------- live weather ---------- */
+$("wxr").onclick=function(){if(WXLAST)fetchWx(WXLAST.lat,WXLAST.lon,WXLAST.place).catch(wxFail)};
 (async function(){if(API){try{var r0=await api("/api/me");if(r0.status===401){showAuth();return}if(r0.ok){me=await r0.json();await enter();return}throw 0}catch(e){src="Demo data (API at "+API+" unreachable)"}}company=ld("company",company);seed();ld("batches",[]).forEach(function(x){batches.push(x)});for(var i=0;i<batches.length;i++)await addBlock(batches[i]);work=[];batches.forEach(logHarvest);
 ["Reviewed the batch ledger and approved the passports","Checked THC lab results with the lab team","Inspected the harvest crews and field logistics"].forEach(function(n,i){var b=batches[(i*4+1)%12];work.push({who:"M. Masipa",section:b.plot,act:"Other",notes:n,ts:new Date(Date.parse(b.ts)+9*36e5).toISOString()})});work=work.concat(ld("work",[]));batches.filter(ok).slice(0,3).forEach(function(b,i){tok[tkey(b.id,"hedera")]={chain:"hedera",status:"minted",token:"SIMULATED",serial:i+1,tx:"simulated",sim:1};if(i===0)tok[tkey(b.id,"algorand")]={chain:"algorand",status:"minted",token:"SIMULATED",tx:"simulated",sim:1}});renderAll();demoChat()})();
 </script>
